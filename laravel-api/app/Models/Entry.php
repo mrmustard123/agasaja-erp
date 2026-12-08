@@ -23,6 +23,11 @@ class Entry extends Model
         return $this->belongsTo(User::class, 'user_id', 'user_id');
     }
 
+    public function account()
+    {
+        return $this->belongsTo(Account::class, 'account_id', 'account_id');
+    }
+
     // Relación: Un asiento tiene detalles de cuentas (líneas del asiento)
     // public function details()
     // {
