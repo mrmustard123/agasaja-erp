@@ -18,6 +18,9 @@ Route::middleware('auth:api')->group(function () {
     Route::get('/journal-entries', [JournalEntryController::class, 'index']);
     Route::post('/movements', [MovementController::class, 'store']);
     Route::get('/movements/recent', [MovementController::class, 'recent']);
+    Route::get('/accounts/search', [JournalEntryController::class, 'searchAccounts']);
+    Route::get('/journal-entries/recent', [JournalEntryController::class, 'recent']);
+    Route::post('/journal-entries', [JournalEntryController::class, 'store']);
 });
 
 // Route::get('/products', [ProductController::class, 'index']);

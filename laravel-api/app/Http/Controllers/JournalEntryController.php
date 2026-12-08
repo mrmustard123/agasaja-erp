@@ -2,8 +2,12 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Account;
+use App\Models\Entry;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Validator;
 
 class JournalEntryController extends Controller
 {
@@ -42,5 +46,100 @@ class JournalEntryController extends Controller
             ->get();
 
         return response()->json($rows);
+    }
+
+    public function searchAccounts(Request $request)
+    {
+        $search = trim((string) $request->query('search', ''));
+
+        if (strlen($search) < 2) {
+            return response()->json([]);
+        }
+
+        $accounts = Account::query()
+            ->select(['account_id', 'account_code', 'name'])
+            ->where('account_type', 'Apropiacion')
+            ->where(function ($query) use ($search) {
+                $query->where('name', 'like', '%' . $search . '%')
+                    ->orWhere('account_code', 'like', $search . '%');
+            })
+            ->orderBy('account_code')
+            ->limit(20)
+            ->get()
+            ->map(fn ($account) => [
+                'account_id' => $account->account_id,
+                'account_code' => $account->account_code,
+                'name' => $account->name,
+            ]);
+
+        return response()->json($accounts);
+    }
+
+    public function recent(Request $request)
+    {
+        $limit = max(1, min(20, (int) $request->query('limit', 20)));
+
+        $rows = DB::table('entry as e')
+            ->join('account as a', 'a.account_id', '=', 'e.account_id')
+            ->select([
+                'e.entry_id as entry_id',
+                'e.entry_date as entry_date',
+                'a.account_code as account_code',
+                'a.name as account_name',
+                'e.details as details',
+                'e.balance as balance',
+                'e.cbte_cont_tipo as document_type',
+                'e.cbte_cont_nro as document_number',
+            ])
+            ->orderByDesc('e.entry_id')
+            ->limit($limit)
+            ->get();
+
+        return response()->json($rows);
+    }
+
+    public function store(Request $request): JsonResponse
+    {
+        $validator = Validator::make($request->all(), [
+            'entry_date' => ['required', 'date_format:Y-m-d H:i:s'],
+            'account_id' => ['required', 'integer', 'exists:account,account_id'],
+            'details' => ['nullable', 'string', 'max:500'],
+            'balance' => ['required', 'numeric'],
+            'document_type' => ['nullable', 'string', 'max:30'],
+            'document_number' => ['nullable', 'string', 'max:30'],
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json([
+                'message' => 'Validation failed',
+                'errors' => $validator->errors(),
+            ], 422);
+        }
+
+        $account = Account::query()
+            ->where('account_id', $request->integer('account_id'))
+            ->where('account_type', 'Apropiacion')
+            ->first();
+
+        if (! $account) {
+            return response()->json([
+                'message' => 'The selected account is not an Apropiacion account.',
+            ], 422);
+        }
+
+        $entry = Entry::create([
+            'entry_date' => $request->input('entry_date'),
+            'details' => $request->input('details'),
+            'balance' => round((float) $request->input('balance'), 5),
+            'account_id' => $account->account_id,
+            'cbte_cont_tipo' => $request->input('document_type'),
+            'cbte_cont_nro' => $request->input('document_number'),
+            'user_id' => $request->user()?->user_id,
+        ]);
+
+        return response()->json([
+            'message' => 'Journal entry saved',
+            'entry' => $entry,
+        ], 201);
     }
 }

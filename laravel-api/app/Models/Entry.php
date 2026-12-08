@@ -15,6 +15,8 @@ class Entry extends Model
         'balance',
         'account_id',
         'user_id',
+        'cbte_cont_tipo',
+        'cbte_cont_nro',
     ];
 
     // Relación: Un asiento contable pertenece a un usuario
