@@ -1,6 +1,7 @@
 import { useParams } from 'react-router-dom'
 import { JournalBook } from '../components/JournalBook'
 import { MovementForm } from '../components/MovementForm'
+import { EntryForm } from '../components/EntryForm'
 import { allMenuItems } from '../data/menu'
 import { t, type Language } from '../i18n'
 
@@ -30,6 +31,16 @@ export function ModuleViewPage({ language }: ModuleViewPageProps) {
         <p className="auth-kicker">{t('dashboardTitle', language)}</p>
         <h2>{label}</h2>
         <JournalBook language={language} />
+      </section>
+    )
+  }
+
+  if (currentPath === '/dashboard/asientos') {
+    return (
+      <section className="module-view-panel">
+        <p className="auth-kicker">{t('dashboardTitle', language)}</p>
+        <h2>{label}</h2>
+        <EntryForm language={language} />
       </section>
     )
   }

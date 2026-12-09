@@ -1,6 +1,12 @@
+* {
+  box-sizing: border-box;
+}
+
 .app-shell {
   width: 100%;
+  max-width: 100%;
   min-height: 100vh;
+  overflow-x: hidden;
   background: #f7f8fc;
   color: #1e293b;
 }
@@ -295,6 +301,7 @@
   justify-content: flex-start;
   min-height: calc(100vh - 74px);
   padding: 1.25rem;
+  width: 100%;
 }
 
 .dashboard-layout {
@@ -313,6 +320,8 @@
   display: flex;
   align-items: stretch;
   transition: margin-left 0.25s ease;
+  width: 100%;
+  max-width: 100%;
 }
 
 .sidebar-hamburger {
@@ -444,13 +453,14 @@
 
 .module-view-panel {
   width: 100%;
-  max-width: none;
+  max-width: 100%;
   flex: 1 1 auto;
   background: rgba(255, 255, 255, 0.94);
   border: 1px solid #e2e8f0;
   border-radius: 1.3rem;
   padding: 2rem;
   box-shadow: 0 16px 44px rgba(49, 46, 129, 0.05);
+  overflow-x: hidden;
 }
 
 .module-view-panel h2 {
@@ -536,6 +546,7 @@
   border: 1px solid #e2e8f0;
   border-radius: 1rem;
   background: #fff;
+  max-width: 100%;
 }
 
 .journal-table {
@@ -576,7 +587,7 @@
 
 .form-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
   gap: 1rem;
 }
 
@@ -586,6 +597,7 @@
   gap: 0.45rem;
   color: #415566;
   font-weight: 600;
+  min-width: 0;
 }
 
 .field span {
@@ -890,4 +902,42 @@
 .journal-field .react-datepicker-wrapper .react-datepicker__input-container input {
   box-sizing: border-box;
   width: calc(10ch + 4rem);
+}
+
+.recent-entries-panel {
+  background: #f7f8fc;
+  border: 1px solid #e2e8f0;
+  border-radius: 0.75rem;
+  padding: 1rem;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  overflow: hidden;
+}
+
+.recent-entries-panel h3 {
+  margin: 0 0 0.75rem;
+  color: #243746;
+}
+
+.entry-form-layout {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+}
+
+.entry-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.account-search-field {
+  position: relative;
 }
