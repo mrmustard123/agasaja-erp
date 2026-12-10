@@ -815,6 +815,22 @@
   line-height: 1.8;
 }
 
+.recent-entries-table-wrapper {
+  width: fit-content;
+  max-width: 100%;
+}
+
+.recent-entries-table {
+  width: fit-content;
+  min-width: 0;
+  table-layout: auto;
+}
+
+.recent-entries-table th,
+.recent-entries-table td {
+  white-space: nowrap;
+}
+
 @media (max-width: 900px) {
   .dashboard-layout {
     flex-direction: column;

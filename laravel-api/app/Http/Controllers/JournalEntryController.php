@@ -3,11 +3,14 @@
 namespace App\Http\Controllers;
 
 use App\Models\Account;
+use App\Models\BalanceChecksum;
+use App\Models\Configuration;
 use App\Models\Entry;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
+use Throwable;
 
 class JournalEntryController extends Controller
 {
@@ -127,15 +130,58 @@ class JournalEntryController extends Controller
             ], 422);
         }
 
-        $entry = Entry::create([
-            'entry_date' => $request->input('entry_date'),
-            'details' => $request->input('details'),
-            'balance' => round((float) $request->input('balance'), 5),
-            'account_id' => $account->account_id,
-            'cbte_cont_tipo' => $request->input('document_type'),
-            'cbte_cont_nro' => $request->input('document_number'),
-            'user_id' => $request->user()?->user_id,
-        ]);
+        try {
+            $entry = DB::transaction(function () use ($request, $account) {
+                $balance = round((float) $request->input('balance'), 5);
+
+                $entry = Entry::create([
+                    'entry_date' => $request->input('entry_date'),
+                    'details' => $request->input('details'),
+                    'balance' => $balance,
+                    'account_id' => $account->account_id,
+                    'cbte_cont_tipo' => $request->input('document_type'),
+                    'cbte_cont_nro' => $request->input('document_number'),
+                    'user_id' => $request->user()?->user_id,
+                ]);
+
+                $cashAccountPrefix = Configuration::query()
+                    ->where('config_name', 'Codigo cuenta general')
+                    ->value('config_value');
+
+                $isCashAccount = is_string($cashAccountPrefix)
+                    && $cashAccountPrefix !== ''
+                    && str_starts_with((string) $account->account_code, $cashAccountPrefix);
+
+                if ($isCashAccount) {
+                    $lastChecksum = (float) (BalanceChecksum::query()
+                        ->lockForUpdate()
+                        ->orderByDesc('checksum_id')
+                        ->value('checksum') ?? 0);
+
+                    $budget = (float) (DB::table('entry')
+                        ->whereIn('account_id', [432, 413, 419, 433, 434, 435, 579, 581, 582])
+                        ->where('entry_date', '>=', '2019-06-28 11:48:46')
+                        ->where('entry_date', '<', now()->addDay()->toDateTimeString())
+                        ->sum('balance'));
+
+                    BalanceChecksum::create([
+                        'checksum_date' => $request->input('entry_date'),
+                        'checksum' => round($lastChecksum + $balance, 5),
+                        'budget' => round($budget, 5),
+                        'cbte_cont_nro' => $request->input('document_number'),
+                        'balance' => $balance,
+                    ]);
+                }
+
+                return $entry;
+            });
+        } catch (Throwable $exception) {
+            report($exception);
+
+            return response()->json([
+                'message' => 'Could not save the journal entry.',
+            ], 500);
+        }
 
         return response()->json([
             'message' => 'Journal entry saved',

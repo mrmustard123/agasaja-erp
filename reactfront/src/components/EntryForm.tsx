@@ -235,8 +235,8 @@ export function EntryForm({ language }: { language: Language }) {
         {recentEntries.length === 0 ? (
           <p className="status-banner">{t('entry.recent.empty', language)}</p>
         ) : (
-          <div className="journal-table-wrapper">
-            <table className="journal-table">
+          <div className="journal-table-wrapper recent-entries-table-wrapper">
+            <table className="journal-table recent-entries-table">
               <thead>
                 <tr>
                   <th>{t('journalBook.table.date', language)}</th>
