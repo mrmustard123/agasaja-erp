@@ -160,8 +160,7 @@ class JournalEntryController extends Controller
 
                     $budget = (float) (DB::table('entry')
                         ->whereIn('account_id', [432, 413, 419, 433, 434, 435, 579, 581, 582])
-                        ->where('entry_date', '>=', '2019-06-28 11:48:46')
-                        ->where('entry_date', '<', now()->addDay()->toDateTimeString())
+                        ->whereRaw("entry_date BETWEEN '2019-06-28 11:48:46' AND ADDDATE(NOW(), 1)")
                         ->sum('balance'));
 
                     BalanceChecksum::create([
