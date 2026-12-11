@@ -30,7 +30,7 @@
   "journalBook.invalidRange": "The end date must be the same as or later than the start date.",
   "menu.contabilidad": "ACCOUNTING",
   "menu.contabilidad.asientos": "Entries",
-  "menu.contabilidad.libro_diario": "DAILY BOOK",
+  "menu.contabilidad.libro_diario": "JOURNAL BOOK",
   "menu.contabilidad.resultados": "RESULTS",
   "menu.contabilidad.plan_cuentas": "CHART OF ACCOUNTS",
   "menu.contabilidad.nueva_cuenta": "New Account",

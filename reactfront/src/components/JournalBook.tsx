@@ -5,7 +5,7 @@ TO DO IN THIS VIEW:
 
 
 */
-import { useEffect, useState } from 'react'
+import { Fragment, useEffect, useState } from 'react'
 import DatePicker from 'react-datepicker'
 import type { Locale } from 'date-fns'
 import { enUS } from 'date-fns/locale/en-US'
@@ -96,6 +96,25 @@ const getCredit = (value: number | string | null) => {
   return numericValue < 0 ? Math.abs(numericValue) : 0
 }
 
+const groupJournalEntries = (entries: JournalEntry[]) => {
+  const entryGroups = new Map<string, JournalEntry[]>()
+
+  entries.forEach((entry) => {
+    const entryDate = entry.entry_date ?? ''
+    const existingGroup = entryGroups.get(entryDate)
+
+    if (existingGroup)
+    {
+      existingGroup.push(entry)
+      return
+    }
+
+    entryGroups.set(entryDate, [entry])
+  })
+
+  return Array.from(entryGroups.values())
+}
+
 type DateFieldProps = {
   id: string
   value: string // siempre yyyy-mm-dd, o '' si está vacío
@@ -174,6 +193,8 @@ export function JournalBook({ language }: { language: Language }) {
     await loadEntries(startDate, endDate)
   }
 
+  const journalEntryGroups = groupJournalEntries(entries)
+
   return (
     <section className="journal-book" aria-live="polite">
       <div className="journal-filter-panel">
@@ -232,17 +253,37 @@ export function JournalBook({ language }: { language: Language }) {
               </tr>
             </thead>
             <tbody>
-              {entries.map((entry) => (
-                <tr key={`${entry.entry_id}-${entry.account_code ?? 'account'}`}>
-                  <td>{entry.entry_id}</td>
-                  <td>{entry.entry_date ? entry.entry_date.slice(0, 16).replace('T', ' ') : '-'}</td>
-                  <td>{entry.account_code ?? '-'}</td>
-                  <td>{entry.account_name ?? '-'}</td>
-                  <td>{entry.details ?? '-'}</td>
-                  <td>{entry.balance !== null && Number(entry.balance) > 0 ? formatMoney(getDebit(entry.balance), language) : ' '}</td>
-                  <td>{entry.balance !== null && Number(entry.balance) < 0 ? formatMoney(getCredit(entry.balance), language) : ' '}</td>
-                  <td>{entry.document_number ?? '-'}</td>
-                </tr>
+              {journalEntryGroups.map((entryGroup, groupIndex) => (
+                <Fragment key={`${entryGroup[0]?.entry_date ?? 'empty'}-${groupIndex}`}>
+                  {groupIndex > 0 && (
+                    <tr className="journal-entry-separator">
+                      <td colSpan={8} aria-hidden="true" />
+                    </tr>
+                  )}
+
+                  {entryGroup.map((entry) => (
+                    <tr key={`${entry.entry_id}-${entry.account_code ?? 'account'}`}>
+                      <td>{entry.entry_id}</td>
+                      <td>{entry.entry_date ? entry.entry_date.slice(0, 16).replace('T', ' ') : '-'}</td>
+                      <td>{entry.account_code ?? '-'}</td>
+                      <td
+                        style={{
+                          textAlign: Number(entry.balance ?? 0) > 0
+                            ? 'left'
+                            : Number(entry.balance ?? 0) < 0
+                              ? 'right'
+                              : 'left',
+                        }}
+                      >
+                        {entry.account_name ?? '-'}
+                      </td>
+                      <td>{entry.details ?? '-'}</td>
+                      <td>{entry.balance !== null && Number(entry.balance) > 0 ? formatMoney(getDebit(entry.balance), language) : ' '}</td>
+                      <td>{entry.balance !== null && Number(entry.balance) < 0 ? formatMoney(getCredit(entry.balance), language) : ' '}</td>
+                      <td>{entry.document_number ?? '-'}</td>
+                    </tr>
+                  ))}
+                </Fragment>
               ))}
             </tbody>
           </table>

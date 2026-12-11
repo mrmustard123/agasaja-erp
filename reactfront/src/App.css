@@ -586,6 +586,18 @@
   color: #1e293b;
 }
 
+.journal-entry-separator td {
+  height: 0.35rem;
+  padding: 0;
+  border-top: 2px solid #a5b4fc;
+  border-bottom: 0;
+  background: #eef2ff;
+}
+
+.journal-table tbody tr.journal-entry-separator:hover {
+  background: #eef2ff;
+}
+
 .movement-form {
   display: flex;
   flex-direction: column;
