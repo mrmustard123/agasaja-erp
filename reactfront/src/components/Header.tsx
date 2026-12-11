@@ -1,6 +1,7 @@
 //Header.tsx
 import { Link } from 'react-router-dom'
 import { languages, t, type Language } from '../i18n'
+import logoUrl from '../assets/logo.svg'
 
 type HeaderProps = {
   language: Language
@@ -20,7 +21,7 @@ export function Header({
   return (
     <header className="topbar">
       <Link to="/" className="brand-block brand-button">
-        <span className="brand-mark">A</span>
+        <img src={logoUrl} alt="" className="brand-logo" />
         <span className="brand-name">{text('brand')}</span>
       </Link>
 
