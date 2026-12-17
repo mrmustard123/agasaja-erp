@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { menuSections } from '../data/menu'
 import { t, type Language } from '../i18n'
@@ -13,22 +13,6 @@ type SidebarMenuProps = {
 export function SidebarMenu({ language, allowedIds, isOpen, onClose }: SidebarMenuProps) {
   const location = useLocation()
   const [expanded, setExpanded] = useState<Record<string, boolean>>({})
-
-  const effectiveAllowedIds = useMemo(() => {
-    if (!allowedIds || allowedIds.length === 0) {
-      return null
-    }
-
-    return allowedIds
-  }, [allowedIds])
-
-  const sections = useMemo(
-    () =>
-      menuSections.filter((section) =>
-        section.items.some((item) => !effectiveAllowedIds || effectiveAllowedIds.includes(item.permissionId)),
-      ),
-    [effectiveAllowedIds],
-  )
 
   useEffect(() => {
     const currentPath = location.pathname
@@ -58,7 +42,7 @@ export function SidebarMenu({ language, allowedIds, isOpen, onClose }: SidebarMe
         </button>
       )}
 
-      {sections.map((section) => {
+      {menuSections.map((section) => {
         const isSectionOpen = Boolean(expanded[section.key])
 
         return (
@@ -78,21 +62,42 @@ export function SidebarMenu({ language, allowedIds, isOpen, onClose }: SidebarMe
 
             {isSectionOpen && (
               <nav id={`${section.key}-items`} className="menu-items" aria-label={t(section.titleKey, language)}>
-                {section.items
-                  .filter((item) => !effectiveAllowedIds || effectiveAllowedIds.includes(item.permissionId))
-                  .map((item) => {
-                    const isActive = location.pathname === item.path
+                {section.items.map((item) => {
+                  const isActive = location.pathname === item.path
+                  const hasPermission = !allowedIds || allowedIds.includes(item.permissionId)
 
+                  if (!hasPermission) {
                     return (
-                      <Link
+                      <span
                         key={item.path}
-                        to={item.path}
-                        className={`menu-link ${isActive ? 'active' : ''}`}
+                        className="menu-link locked"
+                        role="link"
+                        aria-disabled="true"
                       >
-                        {t(item.key, language)}
-                      </Link>
+                        <span>{t(item.key, language)}</span>
+                        <svg
+                          className="menu-lock-icon"
+                          viewBox="0 0 16 16"
+                          fill="none"
+                          aria-hidden="true"
+                        >
+                          <rect x="3" y="7" width="10" height="7" rx="1.5" />
+                          <path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2" />
+                        </svg>
+                      </span>
                     )
-                  })}
+                  }
+
+                  return (
+                    <Link
+                      key={item.path}
+                      to={item.path}
+                      className={`menu-link ${isActive ? 'active' : ''}`}
+                    >
+                      {t(item.key, language)}
+                    </Link>
+                  )
+                })}
               </nav>
             )}
           </div>

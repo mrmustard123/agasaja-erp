@@ -432,7 +432,10 @@
 }
 
 .menu-link {
-  display: block;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
   text-decoration: none;
   color: #e6f7f5;
   background: rgba(255, 255, 255, 0.04);
@@ -448,6 +451,25 @@
   background: #e0e7ff;
   color: #312e81;
   transform: translateX(2px);
+}
+
+.menu-link.locked {
+  color: rgba(238, 242, 255, 0.7);
+  cursor: not-allowed;
+}
+
+.menu-link.locked:hover {
+  background: rgba(255, 255, 255, 0.04);
+  color: rgba(238, 242, 255, 0.7);
+  transform: none;
+}
+
+.menu-lock-icon {
+  width: 0.95rem;
+  height: 0.95rem;
+  flex: 0 0 auto;
+  stroke: currentColor;
+  stroke-width: 1.5;
 }
 
 .dashboard-card {

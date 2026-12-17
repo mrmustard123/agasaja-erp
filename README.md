@@ -6,23 +6,13 @@ This is an example of the project directory tree.
 
 ```text
 .
-├── docs
-│   ├── requirements
-│   │   ├── changes
-│   │   │   ├── 2026-10-17_FIX_Full-width screen applied.md
-...
-│   │   │   └── 2026-10-18_fix_problem_with_laravel-api_public_index.php.md
-│   │   └── features
-│   │       └── RF-001-sidebar-toggle-functionality.md
-│   ├── sessions
-│   │   └── 2026-10-17-chat-sidebarmenu-toggle-funcitonality.md
-│   └── TODO.md
 ├── laravel-api
 │   ├── app
 │   │   ├── Http
 │   │   │   └── Controllers
 │   │   │       ├── AuthController.php
 │   │   │       ├── Controller.php
+...
 │   │   │       ├── ProductController.php
 │   │   │       └── UserFunctionalitiesController.php
 │   │   ├── Models
@@ -130,15 +120,17 @@ This is an example of the project directory tree.
 │   │   ├── TestCase.php
 │   │   └── Unit
 │   │       └── ExampleTest.php
+│   ├── vendor
+...
 │   └── vite.config.js
 ├── package-lock.json
 ├── reactfront
-│   ├── backup1.gitignore.txt
-│   ├── dist
 │   ├── eslint.config.js
 │   ├── index.html
 │   ├── package.json
 │   ├── package-lock.json
+│   ├── node_modules
+...
 │   ├── public
 │   │   ├── favicon.svg
 │   │   └── icons.svg
@@ -173,8 +165,7 @@ This is an example of the project directory tree.
 │   ├── tsconfig.node.json
 │   └── vite.config.ts
 ├── README.md
-├── temp
-    └── launch.json
+
 ```
 
 This repository is divided into two main parts:

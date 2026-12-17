@@ -29,6 +29,7 @@ class AuthController extends Controller
             'user_name' => $request->input('user_name'),
             'email' => $request->input('email'),
             'user_password' => Hash::make($request->input('password')),
+            'id_users_group' => 15,
         ]);
 
         $token = auth()->login($user);
